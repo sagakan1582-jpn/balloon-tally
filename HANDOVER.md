@@ -58,11 +58,51 @@
 
 **GitHub**
 
-1. 新しいメールアドレスで GitHub アカウントを作る（まだなら）。
-2. 旧アカウントで `balloon-tally` を開き、**Settings → General → 一番下の Danger Zone → Transfer ownership**。新アカウントのユーザー名を入力して移す。新アカウント側でメールの承認が必要な場合があります。
-3. 新アカウントで **Settings → Pages** を開き、Source が「Deploy from a branch」、Branch が `main` / `(root)` になっているか確認（外れていたら設定して保存）。数分後に新しい URL で開けることを確認。
-4. 手元の PC にクローンがある場合は、接続先を直す：
-   `git remote set-url origin https://github.com/<新ユーザー名>/balloon-tally.git`
+リポジトリを Transfer（移譲）すると、コード・コミット履歴・Issue・Pull Request・設定がまとめて新アカウントへ移ります。旧アカウントには何も残りません。
+
+*事前準備*
+
+1. 新しいメールアドレスで GitHub アカウントを作る（https://github.com/signup）。メールの確認リンクを開いて有効化し、**ユーザー名を控える**（このユーザー名が新しい URL の一部になる）。
+2. 新アカウントに `balloon-tally` という名前のリポジトリ（フォーク含む）がないことを確認する。同じ名前があると移せません。
+3. 開いている Pull Request があれば、先にマージするか閉じておくと分かりやすい（移しても消えはしません）。
+
+*移す（旧アカウントで操作）*
+
+1. 旧アカウントでログインし、`https://github.com/sagakan1582-jpn/balloon-tally` を開く。
+2. 上のタブの **Settings**（歯車）→ 左メニューの **General** を開き、ページの一番下までスクロールする。
+3. 赤枠の **Danger Zone** の中の **Transfer ownership** の行にある **Transfer** ボタンを押す。
+4. 出てきた画面で次を入力する。
+   - 移動先：**Specify an organization or username** を選び、新アカウントのユーザー名を入力。
+   - 確認欄：表示どおりに `sagakan1582-jpn/balloon-tally` を入力。
+5. **I understand, transfer this repository.** を押す。GitHub のパスワードや 2 段階認証を聞かれたら入力する。
+
+*受け取る（新アカウントで操作）*
+
+1. 個人アカウントへの移譲では、新アカウントのメールに「repository transfer」の承認依頼が届く。メール内のリンクを開いて承認する（**期限は 1 日**。過ぎたらもう一度 Transfer からやり直す）。
+2. 承認すると `https://github.com/<新ユーザー名>/balloon-tally` に移る。旧 URL のリポジトリページは自動で新しい場所へ転送される。
+
+*公開（GitHub Pages）を確認（新アカウントで操作）*
+
+1. リポジトリの **Settings → Pages** を開く。
+2. **Build and deployment** の Source が **Deploy from a branch**、Branch が `main` と `/ (root)` になっているか確認する。外れていたら選んで **Save**。
+3. 1〜5 分待つと、同じ画面の上部に「Your site is live at `https://<新ユーザー名>.github.io/balloon-tally/`」と出る。リポジトリ上部の **Actions** タブで `pages build and deployment` が緑のチェックになっていれば公開完了。
+4. その URL を開いて入力画面が出ること、末尾に `admin.html` を付けて集計画面が出ることを確認する。
+5. **旧 URL（`sagakan1582-jpn.github.io/balloon-tally/`）は転送されず、表示されなくなる。** スマホのホーム画面アイコンやブックマーク、共有済みの URL は新しいものに作り直す。
+
+*手元のパソコンのコピーを直す（ある場合）*
+
+パソコンに `balloon-tally` のフォルダがあれば、そのフォルダでターミナル（Windows なら PowerShell）を開いて次を実行する。
+
+```
+git remote set-url origin https://github.com/<新ユーザー名>/balloon-tally.git
+git pull
+```
+
+以後 push するときは新アカウントでログインを求められる。旧アカウントの資格情報が保存されていて失敗する場合は、Windows の「資格情報マネージャー」で `git:https://github.com` を削除してから、もう一度 push する。
+
+*AI アシスタントに作業させる場合*
+
+新しい AI が GitHub を操作するには、その AI のサービス側で**新アカウントの GitHub を接続**し、`balloon-tally` へのアクセスを許可する必要がある（例：GitHub App のインストール画面でこのリポジトリを選ぶ）。
 
 **Supabase**
 
