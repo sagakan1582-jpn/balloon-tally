@@ -1,0 +1,59 @@
+# Supabase 無料プランの自動一時停止を防ぐ。
+# - 週 2 回、公開キーで records 表を 1 件だけ読む（アクセスがあれば一時停止されない）。
+# - リポジトリに 60 日間コミットがないと GitHub が定期実行を止めるので、
+#   最後のコミットから 50 日たっていたら .github/keepalive.txt の日付を更新してコミットする。
+# 接続先は js/config.js から読むので、Secrets の設定は不要。
+# 失敗したとき（Supabase が止まっている、URL・キーが違う）は GitHub からメールが届く。
+name: keepalive
+
+on:
+  schedule:
+    - cron: '17 0 * * 1,4' # 毎週 月・木 9:17（日本時間）
+  workflow_dispatch: # Actions 画面の「Run workflow」で手動実行もできる
+
+permissions:
+  contents: write
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Supabase に軽いアクセスをする
+        run: |
+          url=$(sed -n "s/^export const SUPABASE_URL = '\(.*\)';.*/\1/p" js/config.js)
+          key=$(sed -n "s/^export const SUPABASE_KEY = '\(.*\)';.*/\1/p" js/config.js)
+          if [ -z "$url" ] || [ -z "$key" ]; then
+            echo "js/config.js に SUPABASE_URL / SUPABASE_KEY が入っていません"
+            exit 1
+          fi
+          echo "接続先: $url"
+          status=$(curl -sS -o response.txt -w '%{http_code}' --retry 3 --retry-delay 10 \
+            -H "apikey: $key" \
+            "$url/rest/v1/records?select=id&limit=1")
+          echo "HTTP $status"
+          cat response.txt; echo
+          if [ "$status" != "200" ]; then
+            echo "Supabase から正常な応答がありません。ダッシュボードで一時停止していないか確認してください。"
+            exit 1
+          fi
+
+      - name: リポジトリが 60 日止まらないよう、必要なときだけ日付をコミット
+        run: |
+          last=$(git log -1 --format=%ct)
+          now=$(date +%s)
+          days=$(( (now - last) / 86400 ))
+          echo "最後のコミットから $days 日"
+          if [ "$days" -lt 50 ]; then
+            echo "まだ不要"
+            exit 0
+          fi
+          date -u +%Y-%m-%dT%H:%M:%SZ > .github/keepalive.txt
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add .github/keepalive.txt
+          git commit -m "keepalive: 定期実行を止めないための日付更新"
+          git push
