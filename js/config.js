@@ -1,7 +1,7 @@
 // Supabase の接続先。空のあいだは「デモモード」（このブラウザの中だけに保存）で動く。
 // SUPABASE_KEY には公開用のキー（anon / publishable）だけを入れる。service_role キーは入れないこと。
-export const SUPABASE_URL = 'https://zodhnyriycmkzgfsozat.supabase.co';
-export const SUPABASE_KEY = 'sb_publishable_MtcJJeT1YYITsYJTNFoR8A_nqFCM0vY';
+export const SUPABASE_URL = 'https://kanxkvkngwegtstywork.supabase.co';
+export const SUPABASE_KEY = 'sb_publishable_nWBo4NU8ZtFGcZhoNWbRaQ_6L1tCVJ-';
 
 // 種類。colors は選ぶ色の数（2 の種類は必ず 2色。同じ色を 2 回でもよい）。
 // supabase/schema.sql の check 制約と揃えること。
